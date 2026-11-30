@@ -1,0 +1,29 @@
+name: Compiler UniANC IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decompresser le projet
+        run: unzip -o UniANC-iOS-Project.zip
+
+      - name: Compiler IPA
+        working-directory: UniANC
+        run: |
+          chmod +x Scripts/build_ipa_macos.sh
+          ./Scripts/build_ipa_macos.sh
+
+      - name: Publier IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: UniANC-IPA
+          path: UniANC/build_artifacts/UniANC.ipa
+          if-no-files-found: error
